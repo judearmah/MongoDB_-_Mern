@@ -1,0 +1,29 @@
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
+import { connectDB } from './config/db.js'
+import authRouter from './routes/auth.js'
+import peopleRouter from './routes/people.js'
+import departmentsRouter from './routes/departments.js'
+import { logger } from './middleware/logger.js'
+import { requireNonEmptyBody } from './middleware/requireNonEmptyBody.js'
+import { notFound, errorHandler } from './middleware/errorHandlers.js'
+
+const app = express()
+const PORT = process.env.PORT || 4001
+
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
+
+app.use(cors({ origin: CLIENT_URL }), logger, express.json(), requireNonEmptyBody)
+
+app.use('/auth', authRouter)
+app.use('/people', peopleRouter)
+app.use('/departments', departmentsRouter)
+
+app.use(notFound, errorHandler)
+
+await connectDB()
+
+app.listen(PORT, () => {
+  console.log(`team-directory-api running on http://localhost:${PORT}`)
+})
